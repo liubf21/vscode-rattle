@@ -16,7 +16,9 @@ export interface ParsedProofOutput {
   readonly axioms: readonly string[];
   readonly passedTrial: boolean;
   readonly crateName?: string;
+  readonly trialCrateName?: string;
   readonly trialOnlyPrefix?: string;
+  readonly trialConflicting?: boolean;
   readonly reportedErrorCount?: number;
 }
 
@@ -39,7 +41,7 @@ const ANTT_GOAL_HEADER_RE =
 const VERDICT_AXIOM_RE =
   /^axiom\s+([^\s,]+),\s+in\s+(.+)$/;
 const TRIAL_PASS_RE =
-  /^([A-Za-z0-9_.:-]+)\s+passes its trial(?:,\s+given\s+--only\s+([^\s.]+))?\.\s+Only a build checks the rest, and gives a verdict\.$/;
+  /^([A-Za-z0-9_.:-]+)\s+passes its trial(?:,\s+given\s+--only\s+([A-Za-z0-9_.:/-]+))?\.\s+Only a build checks the rest, and gives a verdict\.$/;
 const SUMMARY_ERROR_COUNT_RE =
   /^found\s+(\d+)\s+errors?$/i;
 const GOAL_HEADER_RE =
@@ -710,7 +712,9 @@ export function parseProofOutput(stdout: string, stderr = ''): ParsedProofOutput
 
   let passedTrial = false;
   let crateName: string | undefined;
+  let trialCrateName: string | undefined;
   let trialOnlyPrefix: string | undefined;
+  let trialConflicting = false;
   let reportedErrorCount: number | undefined;
 
   let i = 0;
@@ -725,18 +729,27 @@ export function parseProofOutput(stdout: string, stderr = ''): ParsedProofOutput
 
     const trialMatch = TRIAL_PASS_RE.exec(trimmed);
     if (trialMatch?.[1]) {
-      passedTrial = true;
-      crateName = trialMatch[1];
-      if (trialMatch[2]) {
-        trialOnlyPrefix = trialMatch[2];
+      const matchedCrate = trialMatch[1];
+      const matchedPrefix = trialMatch[2];
+      if (
+        passedTrial &&
+        (trialCrateName !== matchedCrate || trialOnlyPrefix !== matchedPrefix)
+      ) {
+        trialConflicting = true;
       }
+      passedTrial = true;
+      crateName = matchedCrate;
+      trialCrateName = matchedCrate;
+      trialOnlyPrefix = matchedPrefix;
       i += 1;
       continue;
     }
 
     const summaryMatch = SUMMARY_ERROR_COUNT_RE.exec(trimmed);
     if (summaryMatch?.[1]) {
-      reportedErrorCount = Number.parseInt(summaryMatch[1], 10);
+      const count = Number.parseInt(summaryMatch[1], 10);
+      reportedErrorCount =
+        reportedErrorCount === undefined ? count : Math.max(reportedErrorCount, count);
       i += 1;
       continue;
     }
@@ -843,7 +856,9 @@ export function parseProofOutput(stdout: string, stderr = ''): ParsedProofOutput
     axioms,
     passedTrial,
     ...(crateName !== undefined ? { crateName } : {}),
+    ...(trialCrateName !== undefined ? { trialCrateName } : {}),
     ...(trialOnlyPrefix !== undefined ? { trialOnlyPrefix } : {}),
+    ...(trialConflicting ? { trialConflicting: true } : {}),
     ...(reportedErrorCount !== undefined ? { reportedErrorCount } : {}),
   };
 }

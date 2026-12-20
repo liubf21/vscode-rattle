@@ -352,10 +352,24 @@ function terminateChild(child: ChildProcess, graceMs: number): () => void {
     }
   }, graceMs);
   killTimer.unref?.();
+  child.once('close', () => {
+    clearTimeout(killTimer);
+  });
 
   return () => {
     clearTimeout(killTimer);
   };
+}
+
+function extractExpectedTrialCrate(target: string): string | undefined {
+  const colonIdx = target.lastIndexOf(':');
+  if (colonIdx < 0) {
+    return undefined;
+  }
+  const targetName = target.slice(colonIdx + 1);
+  return targetName.endsWith('.dev') && targetName.length > 4
+    ? targetName.slice(0, -4)
+    : undefined;
 }
 
 /**
@@ -422,12 +436,29 @@ export async function runProofCheck(
         finalStatus = 'open-goals';
       } else if (exitCode === 0 && !hasErrorDiag && !hasReportedErrors) {
         if (isTrial) {
+          const expectedTrialCrate = extractExpectedTrialCrate(config.target);
           if (!parsed.passedTrial) {
             finalStatus = 'error';
             diagnostics.push({
               severity: 'error',
               message:
                 'Trial (.dev) run exited with code 0 without matching Rattle trial-pass confirmation output.',
+            });
+          } else if (parsed.trialConflicting) {
+            finalStatus = 'error';
+            diagnostics.push({
+              severity: 'error',
+              message:
+                'Trial (.dev) run emitted conflicting trial-pass confirmation lines.',
+            });
+          } else if (
+            expectedTrialCrate !== undefined &&
+            parsed.trialCrateName !== expectedTrialCrate
+          ) {
+            finalStatus = 'error';
+            diagnostics.push({
+              severity: 'error',
+              message: `Trial (.dev) confirmation crate (${parsed.trialCrateName ?? 'unknown'}) did not match requested target crate (${expectedTrialCrate}).`,
             });
           } else if (parsed.trialOnlyPrefix !== config.onlyPrefix) {
             finalStatus = 'error';
@@ -506,9 +537,11 @@ export async function runProofCheck(
       return;
     }
 
-    const cleanup = (): void => {
+    const cleanup = (preserveKillTimer = false): void => {
       clearTimeout(timeoutHandle);
-      clearKillTimer?.();
+      if (!preserveKillTimer) {
+        clearKillTimer?.();
+      }
       if (options.signal) {
         options.signal.removeEventListener('abort', onAbort);
       }
@@ -518,12 +551,13 @@ export async function runProofCheck(
       status: ProofRunStatus,
       exitCode: number | null,
       extraDiagnostics: readonly ProofDiagnostic[] = [],
+      preserveKillTimer = false,
     ): void => {
       if (settled) {
         return;
       }
       settled = true;
-      cleanup();
+      cleanup(preserveKillTimer);
       resolve(
         buildResult(
           status,
@@ -599,12 +633,17 @@ export async function runProofCheck(
     if (spec.stdinPayload !== undefined) {
       if (!child.stdin) {
         clearKillTimer = terminateChild(child, killGraceMs);
-        finish('error', null, [
-          {
-            severity: 'error',
-            message: 'Failed to open stdin pipe for remote SSH runner parameters.',
-          },
-        ]);
+        finish(
+          'error',
+          null,
+          [
+            {
+              severity: 'error',
+              message: 'Failed to open stdin pipe for remote SSH runner parameters.',
+            },
+          ],
+          true,
+        );
         return;
       }
 
@@ -613,12 +652,17 @@ export async function runProofCheck(
           return;
         }
         clearKillTimer = terminateChild(child, killGraceMs);
-        finish('error', child.exitCode, [
-          {
-            severity: 'error',
-            message: `Failed to write remote runner parameters to stdin: ${err.message}`,
-          },
-        ]);
+        finish(
+          'error',
+          child.exitCode,
+          [
+            {
+              severity: 'error',
+              message: `Failed to write remote runner parameters to stdin: ${err.message}`,
+            },
+          ],
+          true,
+        );
       };
 
       child.stdin.once('error', handleStdinFailure);

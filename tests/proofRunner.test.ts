@@ -624,4 +624,111 @@ describe('runProofCheck & ProofRunner — execution lifecycle', () => {
     expect(result.exitCode).toBeNull();
     expect(result.diagnostics[0]?.message).toContain('ENOENT');
   });
+
+  it('preserves earlier non-zero error summary even if followed by found 0 errors', async () => {
+    const fakeBuild = createFakeChild();
+    const buildResult = await runProofCheck(makeLocalConfig({ target: '//example:example' }), {
+      action: 'build',
+      spawnImpl: () => {
+        queueMicrotask(() => {
+          fakeBuild.stderr.write('found 2 errors\nfound 0 errors\n');
+          fakeBuild.emitClose(0);
+        });
+        return fakeBuild.child;
+      },
+    });
+    expect(buildResult.status).toBe('error');
+    expect(buildResult.diagnostics.some((d) => d.message.includes('2 error(s)'))).toBe(true);
+
+    const fakeTrial = createFakeChild();
+    const trialResult = await runProofCheck(makeLocalConfig({ target: '//example:example.dev' }), {
+      spawnImpl: () => {
+        queueMicrotask(() => {
+          fakeTrial.stdout.write(
+            'example passes its trial. Only a build checks the rest, and gives a verdict.\n',
+          );
+          fakeTrial.stderr.write('found 2 errors\nfound 0 errors\n');
+          fakeTrial.emitClose(0);
+        });
+        return fakeTrial.child;
+      },
+    });
+    expect(trialResult.status).toBe('error');
+  });
+
+  it('rejects trial-pass confirmation from a different crate than the requested target', async () => {
+    const fake = createFakeChild();
+    const result = await runProofCheck(makeLocalConfig({ target: '//example:example.dev' }), {
+      spawnImpl: () => {
+        queueMicrotask(() => {
+          fake.stdout.write(
+            'other passes its trial. Only a build checks the rest, and gives a verdict.\n',
+          );
+          fake.emitClose(0);
+        });
+        return fake.child;
+      },
+    });
+    expect(result.status).toBe('error');
+    expect(result.diagnostics.some((d) => d.message.includes('did not match requested target crate'))).toBe(
+      true,
+    );
+  });
+
+  it('accepts dotted --only prefixes in trial-pass and rejects them in build mode', async () => {
+    const fakeTrial = createFakeChild();
+    const trialResult = await runProofCheck(
+      makeLocalConfig({ target: '//example:example.dev', onlyPrefix: 'part.fn' }),
+      {
+        spawnImpl: () => {
+          queueMicrotask(() => {
+            fakeTrial.stdout.write(
+              'example passes its trial, given --only part.fn. Only a build checks the rest, and gives a verdict.\n',
+            );
+            fakeTrial.emitClose(0);
+          });
+          return fakeTrial.child;
+        },
+      },
+    );
+    expect(trialResult.status).toBe('passed');
+
+    const fakeBuild = createFakeChild();
+    const buildResult = await runProofCheck(makeLocalConfig({ target: '//example:example' }), {
+      action: 'build',
+      spawnImpl: () => {
+        queueMicrotask(() => {
+          fakeBuild.stdout.write(
+            'example passes its trial, given --only part.fn. Only a build checks the rest, and gives a verdict.\n',
+          );
+          fakeBuild.emitClose(0);
+        });
+        return fakeBuild.child;
+      },
+    });
+    expect(buildResult.status).toBe('error');
+    expect(buildResult.diagnostics.some((d) => d.message.includes('trial-pass message'))).toBe(true);
+  });
+
+  it('escalates SIGTERM to SIGKILL when SSH stdin fails with EPIPE and child ignores SIGTERM', async () => {
+    const brokenFake = createFakeChild(false, { withStdin: true });
+    const brokenStdin = brokenFake.stdin!;
+    brokenStdin.end = (() => {
+      queueMicrotask(() => {
+        brokenStdin.emit('error', new Error('write EPIPE'));
+      });
+      return brokenStdin;
+    }) as typeof brokenStdin.end;
+
+    const failResult = await runProofCheck(makeSshConfig({ onlyPrefix: 'midpoint' }), {
+      killGraceMs: 30,
+      spawnImpl: () => brokenFake.child,
+    });
+    expect(failResult.status).toBe('error');
+    expect(brokenFake.killedSignals).toContain('SIGTERM');
+
+    await new Promise((resolve) => setTimeout(resolve, 70));
+    expect(brokenFake.killedSignals).toContain('SIGKILL');
+    brokenFake.emitClose(null);
+  });
 });

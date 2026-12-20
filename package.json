@@ -5,6 +5,14 @@
   "version": "0.1.0",
   "publisher": "rattle-community",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liubf21/vscode-rattle.git"
+  },
+  "homepage": "https://github.com/liubf21/vscode-rattle#readme",
+  "bugs": {
+    "url": "https://github.com/liubf21/vscode-rattle/issues"
+  },
   "engines": {
     "vscode": "^1.96.0",
     "node": ">=20.0.0"

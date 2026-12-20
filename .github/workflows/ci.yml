@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify public npm registry only
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+            const bad = Object.entries(lock.packages || {})
+              .filter(([, v]) => v.resolved && !v.resolved.startsWith("https://registry.npmjs.org/"))
+              .map(([k, v]) => `${k}: ${v.resolved}`);
+            if (bad.length > 0) {
+              console.error("Non-public npm registry URLs found:\n" + bad.join("\n"));
+              process.exit(1);
+            }
+            console.log("All package-lock.json resolved URLs use https://registry.npmjs.org/");
+          '
+
+      - name: Install dependencies
+        run: npm ci --registry=https://registry.npmjs.org
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit & integration tests
+        run: npm test
+
+      - name: Build bundle
+        run: npm run build
+
+      - name: Package VSIX
+        run: npm run package
