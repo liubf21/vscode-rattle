@@ -1,0 +1,4 @@
+axiom Prim.Axiom.lem, in antt itself
+    Prim.Axiom.lem : (A : Type ℓ) → A ⊎ (A → ⊥)
+axiom Prim.Axiom.ac, in antt itself
+    Prim.Axiom.ac : (A : Type ℓ) → (B : A → Type ℓ') → ((a : A) → ∥ B a ∥) → ∥ (a : A) → B a ∥

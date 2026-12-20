@@ -1,0 +1,98 @@
+{
+  "license": "Apache-2.0",
+  "source": "Derived from anthropics/rattle antt/tools/words/words.json (commit 3237c1496bb7566637d2bacf51c67d8c984d4e56) and antt/docs/surface-syntax.md",
+  "keywords": [
+    "data",
+    "record",
+    "where",
+    "module",
+    "mutual",
+    "deriving",
+    "use",
+    "mod",
+    "pub",
+    "package",
+    "unfoldable",
+    "abbrev",
+    "axiom",
+    "unfold",
+    "open",
+    "unfolding",
+    "ruleset",
+    "let",
+    "in",
+    "do",
+    "elim",
+    "as",
+    "infix",
+    "infixl",
+    "infixr",
+    "Type",
+    "coe",
+    "fcoe",
+    "tcoe",
+    "hcom",
+    "com",
+    "λ"
+  ],
+  "contextualKeywords": [
+    "instance",
+    "instances",
+    "pattern",
+    "from",
+    "only"
+  ],
+  "sorts": [
+    "𝕀",
+    "𝔽"
+  ],
+  "signs": [
+    "→",
+    "×",
+    ":",
+    "=",
+    "↦",
+    "|",
+    "[",
+    "]",
+    "_",
+    ".."
+  ],
+  "marks": [
+    "instance",
+    "pattern",
+    "unfoldable",
+    "abbrev",
+    "axiom",
+    "pub"
+  ],
+  "marksOfUseLine": [
+    "unfoldable",
+    "pub"
+  ],
+  "tactics": [
+    "omega",
+    "cc",
+    "grind",
+    "grind_qf",
+    "hlevel",
+    "assumption",
+    "first_of",
+    "reify",
+    "rw",
+    "simp",
+    "grw"
+  ],
+  "delimiters": "\"(),.;@{}«»⦃⦄",
+  "samples": [
+    ["x=--y a--b →--c [--d :--e", []],
+    ["\"x\"-- c", [["text", "\"x\""], ["comment", "-- c"]]],
+    ["«in» -- c", [["comment", "-- c"]]],
+    ["0 31 1_000 0x1f 0o37 0b1_1111", [["numeral", "0"], ["numeral", "31"], ["numeral", "1_000"], ["numeral", "0x1f"], ["numeral", "0o37"], ["numeral", "0b1_1111"]]],
+    ["? ?h ?12 ?ℓ3", [["hole", "?"], ["hole", "?h"], ["hole", "?12"], ["hole", "?ℓ3"]]],
+    ["{! a !} {!!}", [["hole", "{!"], ["hole", "!}"], ["hole", "{!"], ["hole", "!}"]]],
+    ["pattern abbrev f : T", [["keyword", "pattern"], ["keyword", "abbrev"], ["sign", ":"]]],
+    ["instance pub f {ℓ} : T", [["keyword", "instance"], ["keyword", "pub"], ["sign", ":"]]],
+    ["pub from M use a", [["keyword", "pub"], ["keyword", "from"], ["keyword", "use"]]]
+  ]
+}

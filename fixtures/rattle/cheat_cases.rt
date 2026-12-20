@@ -1,0 +1,24 @@
+// Anti-cheat diagnostic fixture: constructs that weaken or bypass verification.
+
+#![dialect(Rust)]
+
+extern "C" {
+    fn external_hash(ptr: *const u8, len: usize) -> u64;
+}
+
+pub fn vacuous_postcondition(x: u8) -> u8
+    ensures { ⊤ }
+{
+    x
+}
+
+pub fn impossible_precondition(x: u8) -> u8
+    requires { ⊥ }
+    ensures { result ≡ 0 }
+{
+    x
+}
+
+pub unsafe fn raw_unchecked(ptr: *const u8) -> u8 {
+    *ptr
+}

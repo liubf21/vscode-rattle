@@ -1,0 +1,37 @@
+// Minimal Rattle fixture: struct ghost invariant, impl Model, and trait ghost members.
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn zero() -> Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    #[never_panics]
+    pub fn value(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.n
+    }
+}
+
+pub trait Score {
+    ghost value: { Self → ℕ };
+
+    fn score(&self) -> u8
+        ensures { result ≡ value self.now };
+}

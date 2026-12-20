@@ -1,0 +1,13 @@
+-- Minimal AnTT loop invariants & termination measure fixture.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.example.crate.given use drain-given
+from std.Path use ◌≡◌
+
+abbrev pub drain {𝓁} : drain-given {𝓁, _}
+drain = record {
+  loop-count = λ now. now.count.new ≡ now.args.count.new;
+  loop-count-measure = λ now. now.count;
+}

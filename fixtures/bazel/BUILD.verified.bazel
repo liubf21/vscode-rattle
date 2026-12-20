@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+rattle_library(
+    name = "example_lib",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_binary(
+    name = "example_bin",
+    o3 = True,
+    deps = [
+        ":example_lib",
+        "@rattle//library/std",
+    ],
+)

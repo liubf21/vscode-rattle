@@ -1,0 +1,131 @@
+================================================================================
+Module proofs, record literal with elim and tactics, axioms, holes, and probes
+================================================================================
+
+-- Proof module with alias import
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub max {𝓁} : max-needs {𝓁}
+max = record {
+  returns = λ known. elim known.if-x-y.branch [
+    | inl _ ↦ grind_qf
+    | inr _ ↦ omega
+  ];
+}
+
+axiom trust_me : (n : ℕ) → n + 1 ≡ n
+
+pub unfinished_goal : (n : ℕ) → n ≡ n
+unfinished_goal n = ?missing_proof
+
+pub probed_goal : (a b : ℕ) → a + b ≡ b + a
+probed_goal a b = {! a !}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (line_comment)
+  (module_declaration
+    name: (identifier)
+    (instance_binder
+      (identifier)
+      (module_path
+        (identifier))))
+  (import_declaration
+    module: (module_path
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))
+    (import_item
+      name: (identifier)
+      alias: (identifier)))
+  (typed_declaration
+    name: (identifier)
+    (implicit_binder
+      (identifier))
+    type: (application_expression
+      (module_path
+        (identifier))
+      (implicit_binder
+        (identifier))))
+  (equation_declaration
+    lhs: (identifier)
+    rhs: (record_literal
+      (record_field_assignment
+        name: (identifier)
+        value: (lambda_expression
+          (identifier)
+          (elim_expression
+            scrutinee: (module_path
+              (identifier)
+              (identifier)
+              (identifier))
+            (elim_branch
+              pattern: (identifier)
+              body: (tactic))
+            (elim_branch
+              pattern: (identifier)
+              body: (tactic)))))))
+  (axiom_declaration
+    name: (identifier)
+    type: (arrow_expression
+      (telescope_binder
+        (identifier)
+        (math_type))
+      (operator_expression
+        (operator_expression
+          (module_path
+            (identifier))
+          operator: (unicode_operator)
+          (number_literal))
+        operator: (unicode_operator)
+        (module_path
+          (identifier)))))
+  (typed_declaration
+    name: (identifier)
+    type: (arrow_expression
+      (telescope_binder
+        (identifier)
+        (math_type))
+      (operator_expression
+        (module_path
+          (identifier))
+        operator: (unicode_operator)
+        (module_path
+          (identifier)))))
+  (equation_declaration
+    lhs: (identifier)
+    lhs: (identifier)
+    rhs: (hole))
+  (typed_declaration
+    name: (identifier)
+    type: (arrow_expression
+      (telescope_binder
+        (identifier)
+        (identifier)
+        (math_type))
+      (operator_expression
+        (operator_expression
+          (module_path
+            (identifier))
+          operator: (unicode_operator)
+          (module_path
+            (identifier)))
+        operator: (unicode_operator)
+        (operator_expression
+          (module_path
+            (identifier))
+          operator: (unicode_operator)
+          (module_path
+            (identifier))))))
+  (equation_declaration
+    lhs: (identifier)
+    lhs: (identifier)
+    lhs: (identifier)
+    rhs: (probe_expression
+      (module_path
+        (identifier)))))

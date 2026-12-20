@@ -1,0 +1,43 @@
+{
+  "comments": {
+    "lineComment": "--",
+    "blockComment": ["{-", "-}"]
+  },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["⦃", "⦄"],
+    ["«", "»"],
+    ["{!", "!}"]
+  ],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "⦃", "close": "⦄" },
+    { "open": "«", "close": "»" },
+    { "open": "{!", "close": " !}", "notIn": ["string", "comment"] },
+    { "open": "{-", "close": " -}", "notIn": ["string"] },
+    { "open": "\"", "close": "\"", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["⦃", "⦄"],
+    ["«", "»"],
+    ["\"", "\""]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*--\\s*#?region\\b",
+      "end": "^\\s*--\\s*#?endregion\\b"
+    }
+  },
+  "wordPattern": "«[^»]+»|\\?[A-Za-z0-9_ℓ𝓁-]+|[^\\s\"(),.;@{}«»⦃⦄:\\[\\]]+",
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(?:(?:pub|unfoldable|abbrev|pattern|instance)\\s+){0,4}(?:mod|module|data|record)\\b[^\\n]*\\bwhere\\s*$|^[^\\n]*(?:record\\s*\\{|elim\\s*\\[)\\s*$",
+    "decreaseIndentPattern": "^\\s*(?:\\}|\\]|\\)|⦄)"
+  }
+}

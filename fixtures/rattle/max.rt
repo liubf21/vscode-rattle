@@ -1,0 +1,24 @@
+// Minimal Rattle fixture: contracts, #[total], ghost imports, and prove!
+
+ghost { from native.Bool use ltb };
+
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y {
+        y
+    } else {
+        x
+    }
+}
+
+#[total]
+pub fn midpoint(a: u8, b: u8) -> u8
+    requires { a ≤ b }
+    ensures { a ≤ result × result ≤ b }
+{
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    left + right
+}

@@ -1,0 +1,11 @@
+-- Anti-cheat & incomplete-proof AnTT fixture: axiom, holes, and probes.
+
+from std.Path use ◌≡◌
+
+axiom trust_me : (n : ℕ) → n + 1 ≡ n
+
+pub unfinished_goal : (n : ℕ) → n ≡ n
+unfinished_goal n = ?missing_proof
+
+pub probed_goal : (a b : ℕ) → a + b ≡ b + a
+probed_goal a b = {! a !}

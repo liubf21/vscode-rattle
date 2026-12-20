@@ -1,0 +1,238 @@
+{
+  "name": "vscode-rattle",
+  "displayName": "Rattle & AnTT Language Support + Proof Explorer",
+  "description": "Syntax highlighting, Tree-sitter grammars, code snippets, Unicode math input, document outline, anti-cheat diagnostics, and Open Goal Proof Explorer for Rattle (.rt) and AnTT (.antt).",
+  "version": "0.1.0",
+  "publisher": "rattle-community",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.96.0",
+    "node": ">=20.0.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "rattle",
+    "antt",
+    "formal-verification",
+    "proof-assistant",
+    "dependent-types",
+    "bazel"
+  ],
+  "activationEvents": [
+    "onLanguage:rattle",
+    "onLanguage:antt",
+    "onView:rattle.proofExplorer",
+    "workspaceContains:**/*.rt",
+    "workspaceContains:**/*.antt"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "rattle",
+        "aliases": [
+          "Rattle",
+          "rattle"
+        ],
+        "extensions": [
+          ".rt"
+        ],
+        "configuration": "./language-configuration-rattle.json"
+      },
+      {
+        "id": "antt",
+        "aliases": [
+          "AnTT",
+          "antt"
+        ],
+        "extensions": [
+          ".antt"
+        ],
+        "configuration": "./language-configuration-antt.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rattle",
+        "scopeName": "source.rattle",
+        "path": "./syntaxes/rattle.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.antt": "antt"
+        }
+      },
+      {
+        "language": "antt",
+        "scopeName": "source.antt",
+        "path": "./syntaxes/antt.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "rattle",
+        "path": "./snippets/rattle.code-snippets"
+      },
+      {
+        "language": "antt",
+        "path": "./snippets/antt.code-snippets"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "rattle",
+          "title": "Rattle Proof Explorer",
+          "icon": "media/rattle-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "rattle": [
+        {
+          "type": "webview",
+          "id": "rattle.proofExplorer",
+          "name": "Open Goals"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "rattle.runDev",
+        "title": "Rattle: Run Incremental Proof Check (.dev)",
+        "icon": "$(play)"
+      },
+      {
+        "command": "rattle.runBuild",
+        "title": "Rattle: Run Full Verification Build (bazel build)",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "rattle.runOnlyFunction",
+        "title": "Rattle: Run .dev Check for Current Function (--only)",
+        "icon": "$(debug-step-into)"
+      },
+      {
+        "command": "rattle.copyGoal",
+        "title": "Rattle: Copy Open Goal Proof Template",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "rattle.cancelRun",
+        "title": "Rattle: Cancel Active Proof Check",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "rattle.scanCheatWarnings",
+        "title": "Rattle: Scan Proof Integrity & Anti-Cheat Warnings",
+        "icon": "$(shield)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "rattle.runDev",
+          "when": "view == rattle.proofExplorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "rattle.runBuild",
+          "when": "view == rattle.proofExplorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "rattle.scanCheatWarnings",
+          "when": "view == rattle.proofExplorer",
+          "group": "navigation@3"
+        },
+        {
+          "command": "rattle.cancelRun",
+          "when": "view == rattle.proofExplorer",
+          "group": "navigation@4"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "rattle.runOnlyFunction",
+          "when": "editorLangId == rattle",
+          "group": "1_modification"
+        },
+        {
+          "command": "rattle.runDev",
+          "when": "editorLangId == rattle || editorLangId == antt",
+          "group": "1_modification"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Rattle & AnTT",
+      "properties": {
+        "rattle.bazelPath": {
+          "type": "string",
+          "default": "bazel",
+          "description": "Path or executable name of Bazel / Bazelisk used to run Rattle proof checks."
+        },
+        "rattle.target": {
+          "type": "string",
+          "default": "",
+          "description": "Optional default Bazel target label (e.g. //my_crate:my_crate.dev). Leave empty to auto-discover from the nearest BUILD.bazel."
+        },
+        "rattle.sshTarget": {
+          "type": "string",
+          "default": "",
+          "description": "Optional remote Linux SSH target (host, user@host, or user@host:port) for remote Bazel execution from macOS/Windows."
+        },
+        "rattle.remoteWorkdir": {
+          "type": "string",
+          "default": "",
+          "description": "Remote workspace root directory on the SSH host (required when rattle.sshTarget is configured)."
+        },
+        "rattle.sshIdentityFile": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to an SSH private key file passed via -i when running over SSH."
+        },
+        "rattle.timeoutMs": {
+          "type": "integer",
+          "default": 120000,
+          "minimum": 1000,
+          "maximum": 3600000,
+          "description": "Timeout in milliseconds for each Bazel proof check."
+        },
+        "rattle.warnUnproved": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight proof-integrity and anti-cheat risks (proved = False, unproved, axioms, dialect(Rust), holes, probes, vacuous contracts)."
+        },
+        "rattle.allowedAxioms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Explicitly audited axiom identifiers exempt from bazel-axioms warnings."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.config.mjs",
+    "build:prod": "node esbuild.config.mjs --production",
+    "watch": "node esbuild.config.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "npx --yes --registry=https://registry.npmjs.org @vscode/vsce package --no-dependencies --allow-missing-repository",
+    "vscode:prepublish": "npm run build:prod"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/vscode": "^1.96.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  }
+}

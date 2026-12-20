@@ -1,0 +1,41 @@
+error: `midpoint` has goals that its tactic doesn't prove
+  --> src/lib.rt:16:1
+   |
+16 | pub fn midpoint(a: u8, b: u8) -> u8
+   | ^^^^^^
+    known:
+      args.a : ℕ
+      args.b : ℕ
+      requires : a ≤ b
+      ranges.a : a < 256
+      ranges.b : b < 256
+    goal `overflow_add-sum`:
+      a / 2 + b / 2 < 256
+      -- `omega` can't prove `overflow_add-sum`: a / 2 + b / 2 < 256
+      -- possible counterexample: a = 255, b = 255
+      -- to prove it by hand, fill the field `overflow_add-sum`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from Rattle.example.crate.needs use midpoint-overflow_add-sum-goal
+      pub midpoint-overflow_add-sum {𝓁} : midpoint-overflow_add-sum-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      midpoint-overflow_add-sum known = grind_qf
+
+error: `max` has goals that proofs/ doesn't answer
+  --> src/lib.rt:6:1
+   |
+6  | pub fn max(x: u8, y: u8) -> u8
+   | ^^^^^^
+    known:
+      args.x : ℕ
+      args.y : ℕ
+      if-x-y.branch : (x < y) ⊎ (y ≤ x)
+    goal `returns`:
+      result ≡ specs.larger x y
+    answer each goal in proofs/, like this:
+      from Rattle.example.crate.needs use max-returns-goal
+      pub max-returns {𝓁} : max-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      max-returns known = grind_qf
+
+found 2 errors

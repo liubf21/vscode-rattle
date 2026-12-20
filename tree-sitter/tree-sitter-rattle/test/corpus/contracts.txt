@@ -1,0 +1,151 @@
+================================================================================
+Total function with requires, ensures, and prove!
+================================================================================
+
+ghost { from native.Bool use ltb };
+
+#[total]
+pub fn midpoint(a: u8, b: u8) -> u8
+    requires { a ≤ b }
+    ensures { a ≤ result × result ≤ b }
+{
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    left + right
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ghost_import_item
+    body: (antt_block
+      (antt_token)))
+  (function_item
+    (attribute_item
+      name: (identifier))
+    (visibility_modifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (type_expression
+          (primitive_type)))
+      (parameter
+        pattern: (identifier)
+        type: (type_expression
+          (primitive_type))))
+    return_type: (type_expression
+      (primitive_type))
+    (contract_clause
+      body: (antt_block
+        (antt_token)))
+    (contract_clause
+      body: (antt_block
+        (antt_token)))
+    body: (block
+      (let_statement
+        (identifier)
+        (identifier)
+        (tuple_expression
+          (binary_expression
+            (identifier)
+            (integer_literal))
+          (binary_expression
+            (identifier)
+            (integer_literal))))
+      (prove_macro
+        body: (antt_block
+          (antt_token)))
+      (binary_expression
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Mutable borrow with named ensures clauses and asm fn
+================================================================================
+
+#[total]
+pub asm fn swap(left: &pin mut u8, right: &mut u8)
+    ensures first { left.new ≡ right.old }
+    ensures second { right.new ≡ left.old }
+{
+    *left
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (attribute_item
+      name: (identifier))
+    (visibility_modifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (type_expression
+          (reference_type
+            (type_expression
+              (primitive_type)))))
+      (parameter
+        pattern: (identifier)
+        type: (type_expression
+          (reference_type
+            (type_expression
+              (primitive_type))))))
+    (contract_clause
+      label: (identifier)
+      body: (antt_block
+        (antt_token)))
+    (contract_clause
+      label: (identifier)
+      body: (antt_block
+        (antt_token)))
+    body: (block
+      (unary_expression
+        (identifier)))))
+
+================================================================================
+Inner attribute, stacked outer attributes, and while loop
+================================================================================
+
+#![dialect(Rust)]
+
+#[total]
+#[never_panics]
+pub fn countdown(mut n: u8) -> u8 {
+    while n {
+        n -= 1;
+    }
+    n
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (inner_attribute
+    name: (identifier)
+    (attribute_arguments
+      (identifier)))
+  (function_item
+    (attribute_item
+      name: (identifier))
+    (attribute_item
+      name: (identifier))
+    (visibility_modifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (type_expression
+          (primitive_type))))
+    return_type: (type_expression
+      (primitive_type))
+    body: (block
+      (while_expression
+        condition: (identifier)
+        body: (block
+          (binary_expression
+            (identifier)
+            (integer_literal))))
+      (identifier))))

@@ -1,0 +1,106 @@
+{
+  "Invariants.antt Loop Invariant and Measure": {
+    "prefix": ["invariants", "loop-inv", "invmod"],
+    "description": "Scaffold a Rattle proofs/Invariants.antt module with loop invariant and termination measure",
+    "body": [
+      "from RattleGenerated.Prelude use ThisTarget",
+      "mod invariants ⦃this_target : ThisTarget⦄ where",
+      "",
+      "from Rattle.${1:example.crate}.given use ${2:fn_name}-given",
+      "from std.Path use ◌≡◌",
+      "",
+      "abbrev pub ${2:fn_name} {𝓁} : ${2:fn_name}-given {𝓁, _}",
+      "${2:fn_name} = record {",
+      "  loop-${3:var} = λ now. ${4:now.${3:var}.new ≡ now.args.${3:var}.new};",
+      "  loop-${3:var}-measure = λ now. ${5:now.${3:var}};",
+      "}$0"
+    ]
+  },
+  "Proofs Lib.antt Module": {
+    "prefix": ["proofmod", "libantt"],
+    "description": "Scaffold a Rattle proofs/Lib.antt module with default tactic and proof record",
+    "body": [
+      "from RattleGenerated.Prelude use ThisTarget",
+      "mod proofs ⦃this_target : ThisTarget⦄ where",
+      "",
+      "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic",
+      "from Rattle.${1:example.crate}.needs use ${2:fn_name}-needs",
+      "from std.Path use refl",
+      "",
+      "pub ${2:fn_name} {𝓁} : ${2:fn_name}-needs {𝓁}",
+      "${2:fn_name} = record {",
+      "  ${3:returns} = λ known. ${4:grind_qf};",
+      "}$0"
+    ]
+  },
+  "Standard AnTT Prelude Imports": {
+    "prefix": ["prelude", "antt-imports", "fromuse"],
+    "description": "Insert common AnTT standard library imports (Bool, Logic, Path)",
+    "body": [
+      "from std.Bool use Bool, cond, false, true",
+      "from std.Logic use inl, inr",
+      "from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌$0"
+    ]
+  },
+  "From Use Import": {
+    "prefix": ["from", "use"],
+    "description": "Import symbols from an AnTT module with optional alias",
+    "body": [
+      "${1|from,pub from|} ${2:std.Path} use ${3:refl}${4: as ${5:alias}}$0"
+    ]
+  },
+  "Public Abbreviation": {
+    "prefix": ["abbrev", "abpub"],
+    "description": "Define an AnTT abbrev pub specification",
+    "body": [
+      "abbrev pub ${1:name} : ${2:ℕ → ℕ}",
+      "${1:name} ${3:x} = ${4:x}$0"
+    ]
+  },
+  "Data Type Declaration": {
+    "prefix": ["data"],
+    "description": "Define an AnTT inductive data type",
+    "body": [
+      "data ${1:Nat} : Type ${2:0} where",
+      "  ${3:zero} : ${1:Nat}",
+      "  ${4:suc}  : ${1:Nat} → ${1:Nat}$0"
+    ]
+  },
+  "Record Type Declaration": {
+    "prefix": ["record", "rec"],
+    "description": "Define an AnTT record type",
+    "body": [
+      "record ${1:Pair} (${2:A B : Type 0}) : Type ${3:0} where",
+      "  ${4:fst} : ${5:A}",
+      "  ${6:snd} : ${7:B}$0"
+    ]
+  },
+  "Elim Pattern Match": {
+    "prefix": ["elim"],
+    "description": "Insert an AnTT elim branch expression",
+    "body": [
+      "elim ${1:known.branch} [",
+      "  | ${2:inl _} ↦ ${3:grind_qf}",
+      "  | ${4:inr _} ↦ ${5:grind_qf}",
+      "]$0"
+    ]
+  },
+  "Mixfix Operator Definition": {
+    "prefix": ["infix", "mixfix"],
+    "description": "Declare an unfoldable mixfix infix operator",
+    "body": [
+      "infixl ${1:6} ◌${2:+}◌",
+      "unfoldable pub ◌${2:+}◌ : ${3:Nat} → ${3:Nat} → ${3:Nat}",
+      "${4:x} ${2:+} ${5:y} = $0"
+    ]
+  },
+  "Goal Proof with Unfolding": {
+    "prefix": ["goalproof", "unfolding"],
+    "description": "Answer an open Rattle goal with optional unfolding and tactic",
+    "body": [
+      "pub ${1:fn_name}-${2:goal_name} {𝓁} : ${1:fn_name}-${2:goal_name}-goal {𝓁}",
+      "unfolding ${3:specs.fn}",
+      "${1:fn_name}-${2:goal_name} known = ${4|grind_qf,omega,grind,cc,refl|}$0"
+    ]
+  }
+}

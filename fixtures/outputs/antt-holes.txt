@@ -1,0 +1,8 @@
+src/Holes.antt:19:49: goal ?missing_proof in `unit_right`
+    A : Type ℓ
+    ◌⊓◌ : A → A → A
+    u : A
+    hu : IsUnit ◌⊓◌ u
+    a : A
+  ⊢ u ⊓ a ≡ a (computed: u ⊓ a ≡ a)
+  the term in the hole does not fit: expected type `u ⊓ a ≡ a`, but this has type `u ⊓ u ≡ u`

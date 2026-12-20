@@ -1,0 +1,80 @@
+================================================================================
+Struct with ghost invariant, impl Model, and trait ghost member
+================================================================================
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+pub trait Score {
+    ghost value: { Self → ℕ };
+
+    fn score(&self) -> u8
+        ensures { result ≡ value self.now };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (use_declaration
+    path: (use_path
+      (identifier)
+      (identifier)
+      (identifier)))
+  (struct_item
+    (attribute_item
+      name: (identifier)
+      (attribute_arguments
+        (identifier)))
+    (visibility_modifier)
+    name: (identifier)
+    (field_declaration_list
+      (field_declaration
+        name: (identifier)
+        type: (type_expression
+          (primitive_type)))
+      (ghost_field
+        name: (identifier)
+        body: (antt_block
+          (antt_token)))))
+  (impl_item
+    trait: (type_expression
+      (type_identifier))
+    type: (type_expression
+      (type_identifier
+        (identifier)))
+    (declaration_list
+      (ghost_member
+        name: (identifier)
+        body: (antt_block
+          (antt_token)))
+      (ghost_member
+        name: (identifier)
+        body: (antt_block
+          (antt_token)))))
+  (trait_item
+    (visibility_modifier)
+    name: (identifier)
+    (declaration_list
+      (ghost_member
+        name: (identifier)
+        body: (antt_block
+          (antt_token)))
+      (function_item
+        name: (identifier)
+        parameters: (parameters
+          (self_parameter))
+        return_type: (type_expression
+          (primitive_type))
+        (contract_clause
+          body: (antt_block
+            (antt_token)))))))

@@ -1,0 +1,34 @@
+// Minimal Rattle fixture: mutable borrows, named clauses, loops, and closure contracts.
+
+#[total]
+pub fn swap(left: &mut u8, right: &mut u8)
+    ensures first { left.new ≡ right.old }
+    ensures second { right.new ≡ left.old }
+{
+    let kept = *left;
+    *left = *right;
+    *right = kept;
+}
+
+#[total]
+pub fn drain(count: &mut u8)
+    ensures { count.new ≡ 0 }
+{
+    while *count > 0 {
+        *count -= 1;
+    }
+}
+
+pub fn step_with_closure(start: u8) -> u8
+    requires { start < 9 }
+    ensures { result ≡ start + 1 }
+    panics_only_if { ⊥ }
+{
+    let next = |n: u8| -> u8
+        requires { n < 9 }
+        ensures { result ≡ n + 1 }
+    {
+        n + 1
+    };
+    next(start)
+}

@@ -1,0 +1,125 @@
+{
+  "Total Function with Contract": {
+    "prefix": ["tfn", "totalfn", "rattle-fn"],
+    "description": "Create a #[total] Rattle function with requires and ensures contracts",
+    "body": [
+      "#[total]",
+      "pub fn ${1:name}(${2:x: u8}, ${3:y: u8}) -> ${4:u8}",
+      "    requires { ${5:x ≤ y} }",
+      "    ensures { ${6:result ≡ x} }",
+      "{",
+      "    $0",
+      "}"
+    ]
+  },
+  "Total Mutable-Borrow Function": {
+    "prefix": ["tfnmut", "rattle-mut-fn"],
+    "description": "Create a #[total] Rattle function mutating a &mut reference with .old/.new postcondition",
+    "body": [
+      "#[total]",
+      "pub fn ${1:update}(${2:target}: &mut ${3:u8})",
+      "    requires { ${4:${2:target}.old < 255} }",
+      "    ensures { ${5:${2:target}.new ≡ ${2:target}.old + 1} }",
+      "{",
+      "    $0",
+      "}"
+    ]
+  },
+  "Never-Panics Function": {
+    "prefix": ["npfn", "never_panics"],
+    "description": "Create a #[never_panics] Rattle function with ensures contract",
+    "body": [
+      "#[never_panics]",
+      "pub fn ${1:name}(${2:&self}) -> ${3:u8}",
+      "    ensures { ${4:result ≡ self.now} }",
+      "{",
+      "    $0",
+      "}"
+    ]
+  },
+  "Requires Clause": {
+    "prefix": ["req", "requires"],
+    "description": "Insert a Rattle requires contract clause",
+    "body": [
+      "requires${1: ${2:label}} { ${3:a ≤ b} }$0"
+    ]
+  },
+  "Ensures Clause": {
+    "prefix": ["ens", "ensures"],
+    "description": "Insert a Rattle ensures contract clause",
+    "body": [
+      "ensures${1: ${2:label}} { ${3:result ≡ a} }$0"
+    ]
+  },
+  "Separation Logic Contract Clauses": {
+    "prefix": ["req*", "ens*", "seplogic"],
+    "description": "Insert separation-logic requires* / ensures* raw memory clauses",
+    "body": [
+      "requires* ${1:mem} { ${2:P} }",
+      "ensures* ${3:mem} { ${4:Q} }$0"
+    ]
+  },
+  "Panics-Only-If Clause": {
+    "prefix": ["panics", "panics_only_if"],
+    "description": "Insert a panics_only_if contract clause",
+    "body": [
+      "panics_only_if { ${1:⊥} }$0"
+    ]
+  },
+  "Inline Prove Block": {
+    "prefix": ["prove", "prove!"],
+    "description": "Insert an inline prove! { ... }; proof obligation",
+    "body": [
+      "prove! { ${1:goal} };$0"
+    ]
+  },
+  "Ghost Import Block": {
+    "prefix": ["ghostuse", "ghost-import"],
+    "description": "Import AnTT specifications into Rattle contract scope",
+    "body": [
+      "ghost { from ${1:std.Path} use ${2:◌≡◌} };$0"
+    ]
+  },
+  "Struct with Ghost Invariant and Model Impl": {
+    "prefix": ["ghoststruct", "model-struct"],
+    "description": "Define a Rattle struct with a ghost invariant and impl Model",
+    "body": [
+      "use std::marker::Model;",
+      "",
+      "#[derive(Drop)]",
+      "pub struct ${1:Bounded} {",
+      "    ${2:n}: ${3:u8},",
+      "    ghost ${4:inv}: { ${5:${2:n} < 100} },",
+      "}",
+      "",
+      "impl Model for ${1:Bounded} {",
+      "    ghost Value = { ${6:ℕ} };",
+      "    ghost ${1:Bounded} = { λ ${2:n}. ${2:n} };",
+      "}$0"
+    ]
+  },
+  "Pinned Mutable Method": {
+    "prefix": ["pinmut", "pin-fn"],
+    "description": "Define a method taking &pin mut self",
+    "body": [
+      "#[total]",
+      "pub fn ${1:advance}(self: &pin mut Self)",
+      "    ensures { ${2:self.new ≡ self.old} }",
+      "{",
+      "    $0",
+      "}"
+    ]
+  },
+  "Inline Assembly Function": {
+    "prefix": ["asmfn", "asm-fn"],
+    "description": "Declare a verified Rattle asm fn",
+    "body": [
+      "#[total]",
+      "pub asm fn ${1:intrinsic}(${2:x: u64}) -> ${3:u64}",
+      "    ensures { ${4:result ≡ x} }",
+      "{",
+      "    $0",
+      "}"
+    ]
+  }
+}

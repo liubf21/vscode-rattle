@@ -1,0 +1,12 @@
+vscode-rattle
+Licensed under the Apache License, Version 2.0.
+
+This project provides Visual Studio Code language support and Proof Explorer tooling
+for the Rattle programming language (.rt) and the AnTT proof assistant (.antt).
+
+Upstream reference attributions:
+- Grammar definitions, lexical word lists, and syntax specifications referenced in
+  `fixtures/grammar/` are derived from `anthropics/rattle`
+  (https://github.com/anthropics/rattle), Copyright 2026 Anthropic PBC,
+  licensed under the Apache License, Version 2.0.
+  See `fixtures/ATTRIBUTION.md` for per-file provenance details.

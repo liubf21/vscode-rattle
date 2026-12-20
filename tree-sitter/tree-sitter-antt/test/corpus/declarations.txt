@@ -1,0 +1,123 @@
+================================================================================
+Imports, data, infix mixfix operator, record, and abbrev pub
+================================================================================
+
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+data Nat : Type 0 where
+  zero : Nat
+  suc  : Nat → Nat
+
+infixl 6 ◌+◌
+unfoldable pub ◌+◌ : Nat → Nat → Nat
+zero + n = n
+
+record Pair (A B : Type 0) : Type 0 where
+  fst : A
+  snd : B
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    module: (module_path
+      (identifier)
+      (identifier))
+    (import_item
+      name: (identifier))
+    (import_item
+      name: (identifier))
+    (import_item
+      name: (identifier))
+    (import_item
+      name: (mixfix_operator))
+    (import_item
+      name: (mixfix_operator)))
+  (data_declaration
+    name: (identifier)
+    type: (application_expression
+      (type_primitive)
+      (number_literal))
+    (constructor_declaration
+      name: (identifier)
+      type: (module_path
+        (identifier)))
+    (constructor_declaration
+      name: (identifier)
+      type: (arrow_expression
+        (module_path
+          (identifier))
+        (module_path
+          (identifier)))))
+  (infix_declaration
+    precedence: (number_literal)
+    operator: (mixfix_operator))
+  (typed_declaration
+    name: (mixfix_operator)
+    type: (arrow_expression
+      (module_path
+        (identifier))
+      (arrow_expression
+        (module_path
+          (identifier))
+        (module_path
+          (identifier)))))
+  (equation_declaration
+    lhs: (identifier)
+    lhs: (unicode_operator)
+    lhs: (identifier)
+    rhs: (module_path
+      (identifier)))
+  (record_declaration
+    name: (identifier)
+    (telescope_binder
+      (identifier)
+      (identifier)
+      (application_expression
+        (type_primitive)
+        (number_literal)))
+    type: (application_expression
+      (type_primitive)
+      (number_literal))
+    (record_field_declaration
+      name: (identifier)
+      type: (module_path
+        (identifier)))
+    (record_field_declaration
+      name: (identifier)
+      type: (module_path
+        (identifier))))
+  (abbrev_declaration
+    name: (identifier)
+    type: (arrow_expression
+      (math_type)
+      (arrow_expression
+        (math_type)
+        (math_type))))
+  (equation_declaration
+    lhs: (identifier)
+    lhs: (identifier)
+    lhs: (identifier)
+    rhs: (module_path
+      (identifier))))
+
+================================================================================
+Block comments with internal dashes
+================================================================================
+
+{- comment with - dash and -- double dash -}
+from std.Path use refl
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_comment)
+  (import_declaration
+    module: (module_path
+      (identifier)
+      (identifier))
+    (import_item
+      name: (identifier))))

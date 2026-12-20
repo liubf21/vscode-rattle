@@ -1,0 +1,17 @@
+.vscode/
+.vscode-test/
+.git/
+.gitignore
+src/
+test/
+tests/
+fixtures/
+tree-sitter/
+node_modules/
+tsconfig.json
+esbuild.config.mjs
+vitest.config.mts
+package-lock.json
+**/*.map
+**/*.vsix
+coverage/

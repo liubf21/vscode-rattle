@@ -1,0 +1,32 @@
+-- Minimal AnTT proof module fixture.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.example.crate.needs use drain-needs, max-needs, swap-needs
+from std.Logic use inl, inr
+from std.Path use refl
+
+pub max {𝓁} : max-needs {𝓁}
+max = record {
+  returns = λ known. elim known.if-x-y.branch [
+    | inl _ ↦ grind_qf
+    | inr _ ↦ grind_qf
+  ];
+}
+
+pub swap {𝓁} : swap-needs {𝓁}
+swap = record {
+  returns-clause-first = λ known. known.end-left;
+  returns-clause-second = λ known. known.end-right;
+}
+
+pub drain {𝓁} : drain-needs {𝓁}
+drain = record {
+  loop-count-init = λ _. refl;
+  overflow_sub-count = λ known. omega known.loop-count-test.is;
+  loop-count-preserved = λ known. known.loop-count.invariant;
+  loop-count-smaller = λ known. omega known.loop-count-test.is;
+  returns = λ known. omega (known.loop-count-test.is, known.end-count);
+}

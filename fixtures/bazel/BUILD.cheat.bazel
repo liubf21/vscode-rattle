@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "unverified_demo",
+    proved = False,
+    deps = ["@rattle//library/std"],
+)
+
+rattle_library(
+    name = "classical_demo",
+    axioms = [
+        "Prim.Axiom.lem",
+        "Prim.Axiom.ac",
+    ],
+    unproved = ["experimental"],
+    deps = ["@rattle//library/std"],
+)
